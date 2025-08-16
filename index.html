@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SilentOps — Architecture silencieuse</title>
+  <meta name="description" content="Nous concevons des architectures invisibles : automatisations premium, product building, systèmes qui disparaissent pour laisser les résultats apparaître." />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===========================
+       CHARTE GRAPHIQUE SILENTOPS
+       =========================== */
+    :root{
+      --bg:#0D0D0D;           /* Noir profond */
+      --surface:#1A1A1A;      /* Gris anthracite */
+      --ink:#F5F5F5;          /* Blanc cassé */
+      --muted:#B0BEC5;        /* Gris clair métallique */
+      --accent:#6FFFE9;       /* Vert cyan lumineux */
+      --cta:#FF6F61;          /* Corail (CTA secondaire) */
+      --radius:14px;
+      --shadow-soft: 0 10px 30px rgba(0,0,0,.35);
+      --shadow-glow: 0 0 30px rgba(111,255,233,.25);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+
+    .container{width:100%; max-width:1120px; margin:0 auto; padding:0 20px}
+    @media (min-width:1280px){ .container{max-width:1200px} }
+
+    h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif; letter-spacing:.2px}
+    h1{font-size:clamp(28px,5vw,56px); line-height:1.08; margin:0}
+    h2{font-size:clamp(22px,3.2vw,36px); line-height:1.15; margin:0 0 10px}
+    h3{font-size:clamp(18px,2.2vw,24px); margin:0 0 6px}
+
+    a{color:inherit; text-decoration:none}
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:50;
+      background:rgba(13,13,13,.65); backdrop-filter: blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav-inner{height:64px; display:flex; align-items:center; justify-content:space-between}
+    .brand{display:flex; align-items:center; gap:10px}
+    .brand-mark{
+      height:36px; width:36px; display:grid; place-items:center;
+      border-radius:10px; background:var(--accent); color:var(--bg);
+      font-weight:700; box-shadow: var(--shadow-glow);
+    }
+    .nav a:hover{opacity:.9}
+
+    /* HERO */
+    .hero{
+      position:relative; overflow:hidden; border-bottom:1px solid rgba(255,255,255,.06);
+      min-height:72vh; display:grid; place-items:center; text-align:center;
+    }
+    .hero .aura{
+      position:absolute; inset:-20% -10% -10% -10%;
+      background:
+        radial-gradient(60% 50% at 50% 20%, rgba(111,255,233,.08), transparent 60%),
+        radial-gradient(40% 30% at 80% 10%, rgba(255,111,97,.06), transparent 60%),
+        radial-gradient(50% 40% at 20% 0%, rgba(255,255,255,.04), transparent 60%);
+      filter: blur(0.3px);
+      pointer-events:none;
+    }
+    .hero h1{max-width:980px; margin-inline:auto}
+    .lead{max-width:760px; margin:18px auto 0; color:var(--muted); font-size:clamp(15px,2vw,18px)}
+    .cta{
+      display:inline-flex; align-items:center; gap:10px;
+      margin-top:28px; padding:14px 20px; border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(111,255,233,.14), rgba(111,255,233,.06));
+      border:1px solid rgba(111,255,233,.35); color:var(--ink); font-weight:600;
+      box-shadow: var(--shadow-glow); transition:transform .25s ease, box-shadow .25s ease;
+      text-transform:uppercase; letter-spacing:.06em; font-size:13px;
+    }
+    .cta:hover{ transform:translateY(-1px); box-shadow:0 0 40px rgba(111,255,233,.35) }
+    .cta .arr{display:inline-block; transform:translateX(0); transition:transform .25s ease}
+    .cta:hover .arr{ transform:translateX(4px) }
+
+    /* SECTION WRAPPER */
+    section{ padding:74px 0 }
+    .section-heading{ margin-bottom:24px; opacity:.9 }
+    .muted{ color:var(--muted) }
+
+    /* REVEAL (apparition depuis l’ombre) */
+    .reveal{ opacity:0; transform:translateY(18px) scale(.985); filter:blur(2px); transition: all .7s ease }
+    .reveal.visible{ opacity:1; transform:none; filter:none }
+
+    /* OFFRES */
+    .offers{ background:linear-gradient(180deg, rgba(255,255,255,.02), transparent) }
+    .grid-3{
+      display:grid; gap:22px;
+      grid-template-columns: 1fr; 
+    }
+    @media (min-width:900px){
+      .grid-3{ grid-template-columns: repeat(3, 1fr) }
+    }
+    .card{
+      position:relative; overflow:hidden; border-radius:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow-soft);
+      padding:22px; min-height:360px; display:flex; flex-direction:column; justify-content:flex-end;
+      isolation:isolate;
+    }
+    .card:hover{ box-shadow: 0 16px 50px rgba(0,0,0,.45) }
+    .card h3, .card p, .card ul{ position:relative; z-index:3 }
+    .card h3{ text-shadow:0 0 18px rgba(111,255,233,.15) }
+    .card p{ color:var(--muted) }
+
+    /* Halo titre (sous le texte) */
+    .card .halo{
+      position:absolute; inset:auto -20% 34% -20%; height:120px; z-index:1;
+      background: radial-gradient(60% 70% at 50% 50%, rgba(111,255,233,.18), transparent 70%);
+      filter: blur(16px); opacity:.85; pointer-events:none;
+    }
+
+    /* VISUELS CONCEPTUELS (z-index en dessous du halo) */
+    .visual{ position:absolute; inset:0; z-index:0; pointer-events:none; }
+
+    /* Silent Loop — cercle pulsant */
+    .loop-visual{
+      position:absolute; left:50%; top:38%; transform:translate(-50%, -50%);
+      width:70%; max-width:440px; aspect-ratio:1/1; opacity:.8;
+    }
+    .loop-visual::before, .loop-visual::after{
+      content:""; position:absolute; inset:0; border-radius:50%;
+      border:2px solid rgba(111,255,233,.35);
+      box-shadow: 0 0 60px rgba(111,255,233,.25) inset;
+      animation: pulse 3.4s ease-in-out infinite;
+    }
+    .loop-visual::after{ inset:10%; animation-delay:.9s; opacity:.7 }
+    @keyframes pulse{
+      0%,100%{ transform:scale(1); opacity:.8 }
+      50%{ transform:scale(1.06); opacity:1 }
+    }
+
+    /* Silent Stack — piles translucides reliées */
+    .stack-visual{
+      position:absolute; left:8%; right:8%; top:16%; bottom:28%;
+      display:grid; grid-template-rows: repeat(3, 1fr); gap:12px; opacity:.85;
+    }
+    .stack-layer{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:14px;
+      box-shadow:0 10px 40px rgba(0,0,0,.35), 0 0 24px rgba(111,255,233,.15) inset;
+      position:relative;
+    }
+    .stack-layer::after{
+      content:""; position:absolute; left:50%; top:-20%; transform:translateX(-50%);
+      width:2px; height:140%; background:linear-gradient(180deg, rgba(111,255,233,.25), transparent);
+      filter:blur(.4px);
+    }
+
+    /* Silent Sprint — traînée diagonale vitesse */
+    .sprint-visual{
+      position:absolute; inset:14% -10% 28% -10%; z-index:0; overflow:hidden; opacity:.95;
+    }
+    .sprint-visual::before{
+      content:""; position:absolute; left:-20%; top:10%;
+      width:140%; height:4px; transform: rotate(-18deg);
+      background:linear-gradient(90deg, transparent, rgba(111,255,233,.8), transparent);
+      filter: blur(2px);
+      animation: streak 2.4s ease-in-out infinite;
+    }
+    .sprint-visual::after{
+      content:""; position:absolute; left:-20%; top:34%;
+      width:140%; height:2px; transform: rotate(-18deg);
+      background:linear-gradient(90deg, transparent, rgba(255,111,97,.6), transparent);
+      filter: blur(2px);
+      animation: streak 2.4s .35s ease-in-out infinite;
+    }
+    @keyframes streak{
+      0%{ transform: translateX(-10%) rotate(-18deg) }
+      50%{ transform: translateX(5%) rotate(-18deg) }
+      100%{ transform: translateX(-10%) rotate(-18deg) }
+    }
+
+    /* ETUDES DE CAS */
+    .cases{ background:linear-gradient(180deg, transparent, rgba(255,255,255,.02)) }
+    .cards{
+      display:grid; gap:22px; grid-template-columns: 1fr;
+    }
+    @media (min-width:980px){ .cards{ grid-template-columns:repeat(3,1fr) } }
+    .case{
+      position:relative; border-radius:18px; overflow:hidden; padding:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid rgba(255,255,255,.08); min-height:260px;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .case:hover{ transform:translateY(-2px); box-shadow:0 20px 60px rgba(0,0,0,.45) }
+    .case h4{ font-family:"Space Grotesk"; margin:6px 0 10px }
+    .badge{
+      display:inline-block; padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(111,255,233,.35); color:var(--accent); font-size:12px; letter-spacing:.04em;
+      background:rgba(111,255,233,.06);
+    }
+    .kpislide{
+      position:absolute; inset:0; display:grid; place-items:center;
+      background:radial-gradient(60% 60% at 50% 50%, rgba(111,255,233,.08), rgba(0,0,0,.6));
+      opacity:0; transition:opacity .25s ease; text-align:center; padding:16px;
+    }
+    .case:hover .kpislide{ opacity:1 }
+    .kpi{
+      font-family:"IBM Plex Mono", monospace; color:var(--accent);
+      font-size:28px; font-weight:600; text-shadow:0 0 16px rgba(111,255,233,.3);
+    }
+    .kpilabel{ color:var(--muted); margin-top:6px }
+
+    /* CONTACT */
+    .contact{ text-align:center; border-top:1px solid rgba(255,255,255,.06) }
+    .contact .cta-primary{
+      margin-top:18px; padding:14px 22px; border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,111,97,.16), rgba(255,111,97,.08));
+      border:1px solid rgba(255,111,97,.35); color:var(--ink); font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+      box-shadow:0 0 26px rgba(255,111,97,.22);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .contact .cta-primary:hover{ transform:translateY(-1px); box-shadow:0 0 40px rgba(255,111,97,.35) }
+
+    /* FOOTER */
+    footer{ padding:40px 0; color:var(--muted); border-top:1px solid rgba(255,255,255,.06) }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <strong>SilentOps</strong>
+      </div>
+      <nav style="display:flex; gap:18px; font-size:14px; opacity:.95">
+        <a href="#offers">Offres</a>
+        <a href="#cases">Études de cas</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="aura" aria-hidden="true"></div>
+    <div class="container">
+      <h1 class="reveal">Nous concevons des architectures invisibles. Vos systèmes deviennent silencieux, mais puissants.</h1>
+      <p class="lead reveal" style="transition-delay:.1s">Automatisations premium, product building et design d’opérations — une expérience où l’art rencontre la précision.</p>
+      <a href="#offers" class="cta reveal" style="transition-delay:.18s">
+        Découvrir les Offres <span class="arr">→</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- OFFRES -->
+  <section id="offers" class="offers">
+    <div class="container">
+      <h2 class="section-heading reveal">Nos offres</h2>
+      <p class="muted reveal" style="max-width:760px">Chaque offre apparaît avec une <em>apparition depuis l’ombre</em> et un halo lumineux — la mécanique s’efface derrière l’effet.</p>
+
+      <div class="grid-3" style="margin-top:22px">
+        <!-- Silent Loop -->
+        <article id="loop" class="card reveal" style="transition-delay:.05s">
+          <div class="visual loop-visual" aria-hidden="true"></div>
+          <div class="halo"></div>
+          <h3>Silent Loop — accompagnement continu, Shadow CTO 3, 6, 12 mois</h3>
+          <p>Accompagnements qui s’auto-améliorent. Chaque cycle réduit la friction, amplifie la performance.</p>
+          <ul style="margin:10px 0 0 18px; color:var(--muted)">
+            <li>Gouvernance produit & ops</li>
+            <li>Itérations mensuelles / hebdo</li>
+            <li>KPI, alertes, observabilité</li>
+          </ul>
+        </article>
+
+        <!-- Silent Stack -->
+        <article id="stack" class="card reveal" style="transition-delay:.12s">
+          <div class="visual stack-visual" aria-hidden="true">
+            <div class="stack-layer"></div>
+            <div class="stack-layer"></div>
+            <div class="stack-layer"></div>
+          </div>
+          <div class="halo"></div>
+          <h3>Silent Stack — Infrastructure invisible, refonte totale</h3>
+          <p>Un système complet, pensé comme une colonne vertébrale digitale. Stable, fluide, imperceptible.</p>
+          <ul style="margin:10px 0 0 18px; color:var(--muted)">
+            <li>Cartographie & architecture</li>
+            <li>Workflows antifragiles</li>
+            <li>Documentation vivante</li>
+          </ul>
+        </article>
+
+        <!-- Silent Sprint -->
+        <article id="sprint" class="card reveal" style="transition-delay:.18s">
+          <div class="visual sprint-visual" aria-hidden="true"></div>
+          <div class="halo"></div>
+          <h3>Silent Sprint — Accélération créative</h3>
+          <p>En quelques jours, un prototype fonctionnel. Du concept à l’expérience tangible sans bruit, sans perte.</p>
+          <ul style="margin:10px 0 0 18px; color:var(--muted)">
+            <li>MVP en 7–10 jours</li>
+            <li>Interfaces légères</li>
+            <li>Piliers modulaires & scalables</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETUDES DE CAS -->
+  <section id="cases" class="cases">
+    <div class="container">
+      <h2 class="section-heading reveal">Études de cas</h2>
+      <p class="muted reveal" style="max-width:760px">Cartes interactives : au survol, les chiffres-clés s’illuminent.</p>
+
+      <div class="cards" style="margin-top:22px">
+        <!-- Cas 1 -->
+        <article class="case reveal" style="transition-delay:.05s">
+          <span class="badge">Plateforme e-commerce B2B</span>
+          <h4>Détection de ruptures + orchestration logistique temps réel</h4>
+          <p class="muted">Fusion ventes/stock/logistique. Priorisation dynamique, réappro automatique, messages clients conditionnels.</p>
+          <div class="kpislide" aria-hidden="true">
+            <div>
+              <div class="kpi">-72%</div>
+              <div class="kpilabel">retards de livraison</div>
+              <div style="height:10px"></div>
+              <div class="kpi">+18%</div>
+              <div class="kpilabel">satisfaction client</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Cas 2 -->
+        <article class="case reveal" style="transition-delay:.12s">
+          <span class="badge">SaaS B2B — finance</span>
+          <h4>Score d’intention + relances adaptatives</h4>
+          <p class="muted">Scoring comportemental, relances contextuelles, synchronisation CRM + facturation, escalade automatique.</p>
+          <div class="kpislide" aria-hidden="true">
+            <div>
+              <div class="kpi">-80%</div>
+              <div class="kpilabel">temps admin</div>
+              <div style="height:10px"></div>
+              <div class="kpi">+27%</div>
+              <div class="kpilabel">vitesse d’encaissement</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Cas 3 -->
+        <article class="case reveal" style="transition-delay:.18s">
+          <span class="badge">Industrie — maintenance</span>
+          <h4>Prévision pannes + maintenance proactive</h4>
+          <p class="muted">Analyse de capteurs, alertes faibles signaux, ordonnancement techniciens, reporting automatique.</p>
+          <div class="kpislide" aria-hidden="true">
+            <div>
+              <div class="kpi">-35%</div>
+              <div class="kpilabel">arrêts imprévus</div>
+              <div style="height:10px"></div>
+              <div class="kpi">+22%</div>
+              <div class="kpilabel">disponibilité machines</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="container">
+      <h2 class="section-heading reveal">Entrons dans l’ombre ensemble.</h2>
+      <p class="muted reveal" style="max-width:720px; margin:0 auto">Un premier échange pour cartographier vos frictions, prioriser les gains, et tracer la trajectoire.</p>
+      <a class="cta-primary reveal" style="display:inline-block" href="mailto:silentopsstudio@gmail.com">Nous contacter</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap">
+      <div>© <span id="y"></span> SilentOps — Architecture silencieuse</div>
+      <div style="opacity:.8">Discrétion. Performance. Systèmes invisibles.</div>
+    </div>
+  </footer>
+
+  <script>
+    // Année
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Apparition depuis l’ombre (scroll reveal)
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold:.18 });
+
+    document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+  </script>
+</body>
+</html>
